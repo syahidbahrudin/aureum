@@ -45,6 +45,11 @@ export function RecentRuns({ runs }: RecentRunsProps) {
         <CardDescription>Latest fetch results across all sources</CardDescription>
       </CardHeader>
       <CardContent className="px-0">
+        {runs.length === 0 ? (
+          <p className="px-6 text-sm text-muted-foreground">
+            No ingest runs yet. Runs appear here after a source is fetched.
+          </p>
+        ) : (
         <Table>
           <TableHeader>
             <TableRow>
@@ -87,6 +92,7 @@ export function RecentRuns({ runs }: RecentRunsProps) {
             ))}
           </TableBody>
         </Table>
+        )}
       </CardContent>
     </Card>
   );

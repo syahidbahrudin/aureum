@@ -21,10 +21,14 @@ export function KpiCards({ metrics }: KpiCardsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
       {metrics.map((metric) => {
-        const positive = metric.delta >= 0;
-        const deltaText = metric.deltaIsPercent
-          ? `${positive ? "+" : ""}${metric.delta}%`
-          : `${positive ? "+" : ""}${formatNumber(metric.delta)}`;
+        const delta = metric.delta;
+        const positive = (delta ?? 0) >= 0;
+        const deltaText =
+          delta === undefined
+            ? null
+            : metric.deltaIsPercent
+              ? `${positive ? "+" : ""}${delta}%`
+              : `${positive ? "+" : ""}${formatNumber(delta)}`;
 
         return (
           <Card key={metric.id} className="gap-0 py-4">
@@ -37,17 +41,19 @@ export function KpiCards({ metrics }: KpiCardsProps) {
               </CardTitle>
             </CardHeader>
             <div className="flex items-center gap-1.5 px-4 pt-0">
-              <Badge
-                variant="secondary"
-                className="gap-0.5 font-normal tabular-nums"
-              >
-                {positive ? (
-                  <TrendingUp className="size-3" aria-hidden />
-                ) : (
-                  <TrendingDown className="size-3" aria-hidden />
-                )}
-                {deltaText}
-              </Badge>
+              {deltaText !== null ? (
+                <Badge
+                  variant="secondary"
+                  className="gap-0.5 font-normal tabular-nums"
+                >
+                  {positive ? (
+                    <TrendingUp className="size-3" aria-hidden />
+                  ) : (
+                    <TrendingDown className="size-3" aria-hidden />
+                  )}
+                  {deltaText}
+                </Badge>
+              ) : null}
               <span className="text-xs text-muted-foreground">
                 {metric.deltaLabel}
               </span>

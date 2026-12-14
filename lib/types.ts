@@ -126,7 +126,8 @@ export type KpiMetric = {
   id: string;
   label: string;
   value: number;
-  delta: number;
+  /** Change against the comparison period. Left out when there is nothing to compare. */
+  delta?: number;
   deltaLabel: string;
   deltaIsPercent?: boolean;
 };
