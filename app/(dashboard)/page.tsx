@@ -13,50 +13,73 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatNumber } from "@/lib/format";
-import {
-  mockAiSuggestionStats,
-  mockDailyIngestion,
-  mockGeneratedPublished,
-  mockKpis,
-  mockPipelineCounts,
-  mockPublisherVolumes,
-  mockRecentRuns,
-  mockStatusBreakdown,
-} from "@/lib/mock/dashboard";
+import { connection } from "next/server";
+import { getDashboardData, type DashboardData } from "@/lib/dashboard-db";
+import { formatDateTime, formatNumber } from "@/lib/format";
 
-export default function DashboardPage() {
-  const ai = mockAiSuggestionStats;
+export const instant = false;
+
+function Heading({ asOf }: { asOf?: string }) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="text-muted-foreground">
+          Ingestion volume, editorial output, and processing health at a glance.
+        </p>
+      </div>
+      {asOf ? (
+        <Badge variant="outline" className="shrink-0 self-start">
+          Live data as of {asOf} UTC
+        </Badge>
+      ) : null}
+    </div>
+  );
+}
+
+export default async function DashboardPage() {
+  await connection();
+  const now = new Date();
+
+  let data: DashboardData | null = null;
+  try {
+    data = await getDashboardData(now);
+  } catch (error) {
+    console.error("dashboard load failed", error instanceof Error ? error.message : "unknown");
+  }
+
+  if (!data) {
+    return (
+      <div className="flex flex-1 flex-col gap-6 p-6">
+        <Heading />
+        <p role="alert" className="text-sm text-destructive">
+          Dashboard figures could not be loaded. Check the database connection.
+        </p>
+      </div>
+    );
+  }
+
+  const ai = data.suggestions;
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Ingestion volume, editorial output, and processing health at a glance.
-          </p>
-        </div>
-        <Badge variant="outline" className="shrink-0 self-start">
-          Mock data — not connected to live services
-        </Badge>
-      </div>
+      <Heading asOf={formatDateTime(now.toISOString())} />
 
-      <KpiCards metrics={mockKpis} />
+      <KpiCards metrics={data.kpis} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <IngestionChart data={mockDailyIngestion} />
-        <PipelineChart data={mockPipelineCounts} />
+        <IngestionChart data={data.dailyIngestion} />
+        <PipelineChart data={data.pipeline} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <StatusDonut data={mockStatusBreakdown} />
+        <StatusDonut data={data.processing} />
         <div className="lg:col-span-2">
-          <GeneratedVsPublished data={mockGeneratedPublished} />
+          <GeneratedVsPublished data={data.generatedPublished} />
         </div>
       </div>
 
-      <PublishersBar data={mockPublisherVolumes} />
+      <PublishersBar data={data.publishers} />
 
       <Card>
         <CardHeader>
@@ -102,7 +125,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      <RecentRuns runs={mockRecentRuns} />
+      <RecentRuns runs={data.recentRuns} />
     </div>
   );
 }

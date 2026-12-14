@@ -57,6 +57,11 @@ export function StatusDonut({ data }: StatusDonutProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {total === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No archived articles yet.
+          </p>
+        ) : (
         <ChartContainer config={chartConfig} className="mx-auto h-[280px] w-full">
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
@@ -75,6 +80,7 @@ export function StatusDonut({ data }: StatusDonutProps) {
             </Pie>
           </PieChart>
         </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );
