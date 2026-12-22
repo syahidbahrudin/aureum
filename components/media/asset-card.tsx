@@ -1,3 +1,4 @@
+import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import { MediaAssetKindBadge } from "@/components/status-badges";
 import {
@@ -7,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { mediaSize } from "@/lib/media-assets";
 import type { MediaAsset } from "@/lib/types";
 
 type AssetCardProps = {
@@ -19,13 +21,20 @@ export function AssetCard({ asset }: AssetCardProps) {
   return (
     <Card className="h-full overflow-hidden pt-0">
       <div className="relative aspect-4/3 w-full bg-muted">
-        <Image
-          src={asset.url}
-          alt={asset.altText}
-          fill
-          className="object-cover"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        />
+        {asset.url ? (
+          <Image
+            src={asset.url}
+            alt={asset.altText}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
+            <ImageOff className="size-4" aria-hidden />
+            No file stored
+          </div>
+        )}
       </div>
       <CardHeader className="gap-2 pb-2">
         <div className="flex items-start justify-between gap-2">
@@ -35,7 +44,7 @@ export function AssetCard({ asset }: AssetCardProps) {
           <MediaAssetKindBadge kind={asset.kind} />
         </div>
         <CardDescription className="line-clamp-1">
-          {asset.width}×{asset.height} · {asset.credit}
+          {mediaSize(asset.width, asset.height)} · {asset.credit}
         </CardDescription>
       </CardHeader>
       <CardContent className="mt-auto space-y-2 pt-0 text-sm">

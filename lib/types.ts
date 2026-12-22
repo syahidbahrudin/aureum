@@ -174,8 +174,8 @@ export type MediaAsset = {
   filename: string;
   kind: MediaAssetKind;
   mimeType: string;
-  width: number;
-  height: number;
+  width: number | null;
+  height: number | null;
   url: string;
   credit: string;
   source: string;
